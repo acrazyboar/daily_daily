@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import StorageSettings from "./StorageSettings";
+import AlarmSettings from "./AlarmSettings";
+import { AlarmStatus, useAlarms } from "./alarms";
 import type { Background } from "./theme";
 import { DEFAULT_THEME, THEMES } from "./theme";
 import type { Snapshot } from "./model";
@@ -21,8 +23,11 @@ export default function SettingsDialog({ data, busy, storagePending, theme, them
   onPending: (pending: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [tab, setTab] = useState<"appearance" | "storage">("appearance");
-  const blocked = busy || storagePending;
+  const { setInSettings } = useAlarms();
+  useEffect(() => { setInSettings(true); return () => setInSettings(false); }, [setInSettings]);
+  const [tab, setTab] = useState<"appearance" | "storage" | "alarms">("appearance");
+  const [alarmPending, setAlarmPending] = useState(false);
+  const blocked = busy || storagePending || alarmPending;
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
@@ -49,14 +54,17 @@ export default function SettingsDialog({ data, busy, storagePending, theme, them
       <div className="settings-tabs" role="tablist" aria-label="设置分类" onKeyDown={e => {
         if (blocked || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
         e.preventDefault();
-        const next = e.key === "Home" ? "appearance" : e.key === "End" ? "storage" : tab === "appearance" ? "storage" : "appearance";
+        const tabs = ["appearance", "storage", "alarms"] as const;
+        const next = tabs[e.key === "Home" ? 0 : e.key === "End" ? 2 : (tabs.indexOf(tab) + (e.key === "ArrowLeft" ? 2 : 1)) % tabs.length];
         setTab(next);
         document.getElementById(next + "-tab")?.focus();
       }}>
         <button id="appearance-tab" role="tab" tabIndex={tab === "appearance" ? 0 : -1} aria-selected={tab === "appearance"} aria-controls="appearance-panel" disabled={blocked} onClick={() => setTab("appearance")}>外观</button>
         <button id="storage-tab" role="tab" tabIndex={tab === "storage" ? 0 : -1} aria-selected={tab === "storage"} aria-controls="storage-panel" disabled={blocked} onClick={() => setTab("storage")}>数据存储</button>
+        <button id="alarms-tab" role="tab" tabIndex={tab === "alarms" ? 0 : -1} aria-selected={tab === "alarms"} aria-controls="alarms-panel" disabled={blocked} onClick={() => setTab("alarms")}>闹钟</button>
       </div>
       <div className="settings-content">
+        <AlarmStatus inline />
         {error && <p className="notice error" role="alert">{error}</p>}
         {message && <p className="notice success" role="status">{message}</p>}
         {externalChange && <p className="notice error" role="alert">数据文件已被外部修改。请关闭设置，复制未保存的内容后，通过提示中的“重新载入”读取最新数据，再调整存储位置。</p>}
@@ -93,8 +101,11 @@ export default function SettingsDialog({ data, busy, storagePending, theme, them
         <section id="storage-panel" role="tabpanel" aria-labelledby="storage-tab" hidden={tab !== "storage"}>
           <StorageSettings data={data} disabled={blocked || externalChange} change={change} onPending={onPending} />
         </section>
+        {tab === "alarms" && <section id="alarms-panel" role="tabpanel" aria-labelledby="alarms-tab">
+          <AlarmSettings disabled={busy || storagePending} onPending={setAlarmPending} />
+        </section>}
       </div>
-      <div className="settings-footer"><span className="muted">外观自动保存 · 数据迁移需单独确认</span><button className="primary" disabled={blocked} onClick={onClose}>完成</button></div>
+      <div className="settings-footer"><span className="muted">{alarmPending ? "请先保存或取消闹钟编辑" : "外观自动保存 · 闹钟单独保存"}</span><button className="primary" disabled={blocked} onClick={onClose}>完成</button></div>
     </dialog>, document.body,
   );
 }

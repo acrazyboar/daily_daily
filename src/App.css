@@ -2305,3 +2305,29 @@ select:focus-visible {
   .app-shell > main > header { flex-wrap: wrap; }
   .today-header-summary { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; width: 100%; }
 }
+
+.alarm-settings > h3 { margin-top: 0; }
+.alarm-background-hint { font-size: 12px; line-height: 1.7; padding: 12px; border-radius: 8px; background: var(--surface-muted, #f4f4f4); }
+.alarm-list { display: grid; gap: 12px; margin: 18px 0; }
+.alarm-item { padding: 14px; border: 1px solid var(--border, #ddd); border-radius: 9px; }
+.alarm-item p { margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+.alarm-item-title { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.alarm-item-title label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.alarm-item-actions, .alarm-delete-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.alarm-item-actions button { font-size: 12px; }
+.alarm-editor { display: grid; gap: 15px; margin-top: 18px; }
+.alarm-editor > label, .alarm-field-row > label, .alarm-music-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; }
+.alarm-editor input:not([type="checkbox"]), .alarm-editor select { width: 100%; padding: 9px 10px; border: 1px solid var(--border, #ccc); border-radius: 6px; background: var(--surface, #fff); color: inherit; }
+.alarm-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.alarm-music-name { font-size: 12px; overflow-wrap: anywhere; color: var(--text-muted, #666); }
+.alarm-weekdays { display: flex; gap: 14px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--border, #ddd); border-radius: 6px; }
+.alarm-weekdays label { display: flex; align-items: center; gap: 4px; }
+.alarm-status { position: fixed; right: 20px; bottom: 20px; z-index: 1200; width: min(460px, calc(100vw - 40px)); padding: 14px; border: 1px solid var(--border, #ddd); border-radius: 10px; background: var(--surface, #fff); color: var(--text, #222); box-shadow: 0 6px 30px #0002; }
+.alarm-status > div { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.alarm-status > div + div { margin-top: 10px; }
+.alarm-status strong { font-size: 13px; }
+.alarm-status small { display: block; margin-top: 5px; font-size: 11px; }
+.alarm-status button { flex-shrink: 0; font-size: 12px; }
+@media (max-width: 650px) { .alarm-field-row { grid-template-columns: 1fr; } }
+
+.alarm-status.alarm-status-inline { position: static; width: auto; margin-bottom: 16px; box-shadow: none; }

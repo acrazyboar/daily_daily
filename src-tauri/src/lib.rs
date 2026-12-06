@@ -1,3 +1,4 @@
+mod alarms;
 mod storage;
 use chrono::{Datelike, Local};
 use serde::{Deserialize, Serialize};
@@ -1294,7 +1295,26 @@ pub fn run() {
         .manage(Mutex::new(RuntimeState::default()))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let root = app.path().app_data_dir()?.join("alarms");
+            app.manage(alarms::AlarmManager::start(app.handle().clone(), root));
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.state::<alarms::AlarmManager>().keep_running() {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
+            alarms::load_alarms,
+            alarms::save_alarms,
+            alarms::choose_alarm_music,
+            alarms::preview_alarm,
+            alarms::stop_alarms,
+            alarms::clear_alarm_error,
             storage::storage_info,
             storage::choose_storage_folder,
             storage::confirm_storage_folder,
@@ -1312,8 +1332,23 @@ pub fn run() {
             save_history_check_in,
             open_records_folder
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| match event {
+            tauri::RunEvent::Exit => {
+                if let Some(manager) = app.try_state::<alarms::AlarmManager>() {
+                    manager.shutdown();
+                }
+            }
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen { .. } => {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+            _ => {}
+        });
 }
 #[cfg(test)]
 fn add_item(

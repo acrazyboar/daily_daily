@@ -2107,6 +2107,7 @@ version = "0.1.0-beta.4"
 dependencies = [
  "chrono",
  "fs2",
+ "objc2-foundation",
  "serde",
  "serde_json",
  "sha2",
